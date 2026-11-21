@@ -75,7 +75,12 @@ public class Teleop extends OpMode {
         boolean outtakeHeld = gamepad1.y;
         // Only cancel on the right stick when the robot is turning itself (it isn't in the fixed shot).
         boolean turning = ShooterConstants.USE_ODOMETRY && Math.abs(gamepad1.right_stick_x) > STICK_CANCEL_DEADBAND;
-
+        if (gamepad2.dpadLeftWasPressed()) {
+            liftShooter.cope += 2.5;
+        }
+        if (gamepad2.dpadRightWasPressed()) {
+            liftShooter.cope -= 2.5;
+        }
         if (gamepad1.backWasPressed()) {
             liftShooter.resetOdometry();
             resetCount++;
@@ -107,7 +112,7 @@ public class Teleop extends OpMode {
         double dx = p.x - FieldConstants.FIELD_CENTER_X_IN;
         double dy = p.y - FieldConstants.FIELD_CENTER_Y_IN;
         double band = FieldConstants.CELL_SWITCH_BAND_IN;
-
+        telemetry.addData("Cope",liftShooter.cope);
         telemetry.addLine();
         telemetry.addLine("===== FIELD DEBUG =====");
         telemetry.addData("pinpoint", "%s, %.0f Hz, calibrated %s",

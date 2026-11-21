@@ -58,6 +58,7 @@ public class LiftShooter implements Subsystem {
 
     /** Driver inputs for NORMAL, set by the TeleOp every loop. */
     public boolean intakeHeld = false, outtakeHeld = false;
+    public double cope = 0;
 
     // This loop's values, kept for telemetry.
     public Pose2D pose = new Pose2D(0, 0, 0);
@@ -209,7 +210,7 @@ public class LiftShooter implements Subsystem {
                 // Recalculated every loop, so the targets follow the robot if the driver is still moving.
                 flywheel.setTarget((int) Math.round(speedTarget));
                 lift.setTargetPosition((int) Math.round(liftTarget));
-                aimed = !USE_ODOMETRY || aim.update(pose, FieldConstants.headingToGoal(pose, alliance));
+                aimed = !USE_ODOMETRY || aim.update(pose, FieldConstants.headingToGoal(pose, alliance,cope));
                 if (state == ShotState.AIM) {
                     holdBalls();
                     boolean atSpeed = flywheel.isUp2Speed();

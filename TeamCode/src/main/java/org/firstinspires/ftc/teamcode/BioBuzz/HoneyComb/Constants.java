@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
  * Not in here: field positions (FieldConstants) and the fitted shot table, which the
  * HoneyComb Shot Tuner saves to the Control Hub (ShotTable).
  */
+@Configurable
 public final class Constants {
     private Constants() {}
 
@@ -58,12 +59,9 @@ public final class Constants {
     /** subsystems/ShotTable.java: used until the Shot Tuner has saved a fit to the Control Hub. */
     @Configurable
     public static class ShotTableConstants {
-        /** Highest polynomial degree the fit uses (2 = quadratic). */
-        public static int MAX_DEGREE = 2;
-        /** Paste the Shot Tuner's printed lines here so a fresh Control Hub shoots the same. */
-        public static double[] DEFAULT_LIFT_COEFFS = {935};
-        public static double[] DEFAULT_FLYWHEEL_COEFFS = {2200};
-        public static double DEFAULT_MIN_DIST_IN = 0, DEFAULT_MAX_DIST_IN = 200;
+        public static double[] DISTANCES_IN  = {  0,   200};
+        public static double[] LIFT_TICKS    = {935,   935};
+        public static double[] FLYWHEEL_TPS  = {2200, 2200};
     }
 
     // ============================================================================================
@@ -148,7 +146,7 @@ public final class Constants {
         /** Over-current alert, set once at init; voltageControl() turns the transfer off above it. */
         public static double CURRENT_LIMIT_MA = 5000;
         /** liftTransfer servo positions (toggledServo). */
-        public static double INTAKE_LIFT_UP = -0.45, INTAKE_LIFT_DOWN = 0.3;
+        public static double INTAKE_LIFT_UP = -0.45, INTAKE_LIFT_DOWN = 0.35;
         public static final String INTAKE_LIFT_NAME = "liftTransfer";
     }
 

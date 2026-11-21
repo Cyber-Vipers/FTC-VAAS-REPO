@@ -108,6 +108,15 @@ public class FieldConstants {
         return MathFunc.angleWrap(Math.atan2(goal.y - robot.y, goal.x - robot.x) - SHOOTER_HEADING_OFFSET_RAD);
     }
 
+
+    public static double headingToGoal(Pose2D robot, Alliance alliance, double cope) {
+        Pose2D goal = goal(robot, alliance);
+        if (targetCell(robot,alliance) == Cell.AUDIENCE) {
+            cope *= -1;
+        }
+        return MathFunc.angleWrap(Math.atan2(goal.y - robot.y, goal.x - robot.x) - SHOOTER_HEADING_OFFSET_RAD) + cope;
+    }
+
     /** Straight-line distance (inches) from the robot's center to the goal. */
     public static double distanceToGoal(Pose2D robot, Alliance alliance) {
         return robot.distanceToPoint(goal(robot, alliance));

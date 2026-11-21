@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.opmodes.Auto;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.FieldConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.LiftShooter;                       // your season's subsystem facade
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.MecanumDrive;
@@ -30,14 +31,11 @@ public class OneTip extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        MecanumDrive drive = new MecanumDrive(hardwareMap, telemetry, gamepad1);;
+        MecanumDrive drive = new MecanumDrive(hardwareMap, telemetry, gamepad1,true);;
         localizer = LiftShooter.createLocalizer(hardwareMap, telemetry);
-        robot = new LiftShooter(hardwareMap, telemetry, drive, localizer); // was built before the localizer (null)
-        localizer.calibrate(false); // recalibrate the IMU; the pose is set with Back on the reset spot
+        localizer.calibrate(true); // recalibrate the IMU; the pose is set with Back on the reset spot
         this.drive = new NeuronDrive(hardwareMap,localizer,16.1);
-
-        localizer.calibrate(true);
-
+        robot = new LiftShooter(hardwareMap, telemetry,drive,localizer);
         while (opModeInInit() && !isStopRequested()) {
             if (gamepad1.x) { robot.alliance = FieldConstants.Alliance.BLUE; alliance = -1; }
             else if (gamepad1.b) { robot.alliance = FieldConstants.Alliance.RED; alliance = 1; }
@@ -47,11 +45,9 @@ public class OneTip extends LinearOpMode {
             else if (gamepad1.dpadDownWasPressed()) { autoIndex--; }
             autoIndex = (autoIndex + autoNames.length) % autoNames.length;
 
-            switch (autoIndex) {
-                case 0:
-                    localizer.setPosition(new Pose2D(126, 47, Math.toRadians(-180)));
-                    break;
-            }
+
+
+
             telemetry.addLine("===== AUTO SELECT =====");
             telemetry.addData("Alliance", alliance == -1 ? "Blue" : "Red");
             telemetry.addData("Auto", autoNames[autoIndex]);
@@ -60,6 +56,10 @@ public class OneTip extends LinearOpMode {
         }
 
         waitForStart();
+        robot.localizer.setPosition(new Pose2D(126, 47, Math.toRadians(-180)));
+        localizer = robot.localizer;
+        localizer.setPosition(new Pose2D(126, 47, Math.toRadians(-180)));
+
         if (isStopRequested()) return;
 
         switch (autoIndex) {
@@ -84,7 +84,11 @@ public class OneTip extends LinearOpMode {
     // only moves while update() is being called, so every move needs one of these.
     private void driveToTarget() {
         while (opModeIsActive() && drive.isBusy()) {
+            robot.beginLoop();
+            robot.addTelemetry(telemetry);
             drive.update();
+            robot.update();
+            telemetry.addLine("X: " + drive.pose.x + ", Y: " + drive.pose.y + ", H: " + drive.pose.h);
             telemetry.update();
             idle();
         }
@@ -94,7 +98,11 @@ public class OneTip extends LinearOpMode {
     private void waitMs(double ms) {
         double start = System.currentTimeMillis();
         while (opModeIsActive() && System.currentTimeMillis() - start < ms) {
+            robot.addTelemetry(telemetry);
+            robot.beginLoop();
             drive.update();
+            robot.update();
+            telemetry.update();
             idle();
         }
     }
@@ -102,6 +110,6 @@ public class OneTip extends LinearOpMode {
     public void shoot() {
         waitMs(100);
         robot.shootPressed();
-        waitMs(500);
+        waitMs(7000);
     }
 }
