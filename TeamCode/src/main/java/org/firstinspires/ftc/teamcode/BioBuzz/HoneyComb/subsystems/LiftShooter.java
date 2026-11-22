@@ -73,6 +73,7 @@ public class LiftShooter implements Subsystem {
     private final ElapsedTime fireTimer = new ElapsedTime();
     private double firedMs = 0;
     private boolean fireNow = false;
+    private boolean skipAim = false; // set by shootNoAim(): hold the current heading, don't turn to the goal
 
     public LiftShooter(HardwareMap hardwareMap, Telemetry telemetry, MecanumDrive drive, NeuronLocalizer localizer) {
         // MANUAL bulk caching: beginLoop() clears the cache once per loop, so each hub does ONE
@@ -158,6 +159,15 @@ public class LiftShooter implements Subsystem {
         }
     }
 
+    /**
+     * Same shot as shootPressed() but never turns the robot: aim is treated as done, so whatever
+     * is driving (e.g. NeuronDrive in auto) keeps its heading. Still waits for flywheel + lift.
+     */
+    public void shootNoAim() {
+        skipAim = true;
+        shootPressed();
+    }
+
     /** Cancel a shot that hasn't fired yet. */
     public void cancelShot() {
         if (isLiningUp()) {
@@ -178,6 +188,11 @@ public class LiftShooter implements Subsystem {
     public void resetOdometry() {
         localizer.setPosition(FieldConstants.resetPose(alliance));
         pose = localizer.getPose(); // otherwise the rest of this loop aims from the pre-reset pose
+    }
+
+    public void cornerReset() {
+        localizer.setPosition(FieldConstants.relocalizePose(alliance));
+        pose = localizer.getPose();
     }
 
     // ---- loop ----------------------------------------------------------------------------
@@ -210,7 +225,7 @@ public class LiftShooter implements Subsystem {
                 // Recalculated every loop, so the targets follow the robot if the driver is still moving.
                 flywheel.setTarget((int) Math.round(speedTarget));
                 lift.setTargetPosition((int) Math.round(liftTarget));
-                aimed = !USE_ODOMETRY || aim.update(pose, FieldConstants.headingToGoal(pose, alliance,cope));
+                aimed = skipAim || !USE_ODOMETRY || aim.update(pose, FieldConstants.headingToGoal(pose, alliance,cope));
                 if (state == ShotState.AIM) {
                     holdBalls();
                     boolean atSpeed = flywheel.isUp2Speed();
@@ -289,6 +304,7 @@ public class LiftShooter implements Subsystem {
     private void toNormal() {
         state = ShotState.NORMAL;
         fireNow = false;
+        skipAim = false;
         aim.stop();
     }
 

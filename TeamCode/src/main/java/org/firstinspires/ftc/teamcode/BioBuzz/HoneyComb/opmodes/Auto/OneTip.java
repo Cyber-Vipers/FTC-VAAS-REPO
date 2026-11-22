@@ -75,6 +75,7 @@ public class OneTip extends LinearOpMode {
                 Speared_Sweep();
                 break;
         }
+        Constants.heldLocalizer = localizer;
     }
 
     public void OneTipandPark() {
@@ -143,13 +144,17 @@ public class OneTip extends LinearOpMode {
     }
 
     public void shoot() {
-        double h = FieldConstants.headingToGoal(localizer.getPose(), robot.alliance, robot.cope);
-        Pose2D p = localizer.getPose();
-        drive.goToPoint(new Pose2D(p.x, p.y, h), false, 1);
-        // then run the same loop as driveToTarget() so it actually turns
-        driveToTarget();
-        robot.shootPressed();
-        waitMs(5500);
+        waitMs(100);
+        robot.shootNoAim(); // keep the path's heading; don't let GoalAim turn the robot
+        double start = System.currentTimeMillis();
+        while (opModeIsActive() && robot.isShooting() && System.currentTimeMillis() - start < 7000) {
+            robot.beginLoop();
+            robot.addTelemetry(telemetry);
+            drive.update();
+            robot.update();
+            telemetry.update();
+            idle();
+        }
     }
 
     public void intake() {

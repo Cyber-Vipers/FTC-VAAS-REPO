@@ -4,6 +4,8 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+import org.firstinspires.ftc.teamcode.neuronpathing.NeuronLocalizer;
+
 /**
  * Every HoneyComb number someone might want to adjust, in one place. Change it here (or live in
  * Panels), rebuild, and every OpMode uses the new value. Each section belongs to one class.
@@ -20,6 +22,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public final class Constants {
     private Constants() {}
 
+    public static NeuronLocalizer heldLocalizer;
     // ============================================================================================
     /** subsystems/LiftShooter.java: the one-button shot. */
     @Configurable

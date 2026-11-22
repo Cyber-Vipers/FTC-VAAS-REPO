@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants.TeleOpC
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.FieldConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.LiftShooter;
@@ -43,7 +44,18 @@ public class Teleop extends OpMode {
     @Override
     public void init() {
         mecanumDrive = new MecanumDrive(hardwareMap, telemetry, gamepad1);
-        localizer = LiftShooter.createLocalizer(hardwareMap, telemetry);
+        if (Constants.heldLocalizer != null) {
+            try {
+                localizer = Constants.heldLocalizer;
+                localizer.calibrate(false);
+                double heading = localizer.getPose().h;
+            } catch (Exception e){
+                localizer = LiftShooter.createLocalizer(hardwareMap,telemetry);
+            }
+        } else {
+            localizer = LiftShooter.createLocalizer(hardwareMap,telemetry);
+        }
+
         localizer.calibrate(false); // recalibrate the IMU; the pose is set with Back on the reset spot
         liftShooter = new LiftShooter(hardwareMap, telemetry, mecanumDrive, localizer);
     }
@@ -86,6 +98,9 @@ public class Teleop extends OpMode {
             resetCount++;
             resetSent = FieldConstants.resetPose(liftShooter.alliance);
             resetReadBack = liftShooter.pose; // resetOdometry() re-reads the Pinpoint right after setting it
+        }
+        if (gamepad1.leftTriggerWasPressed() && gamepad1.rightTriggerWasPressed()) {
+            liftShooter.cornerReset();
         }
         boolean cancelHeld = intakeHeld || outtakeHeld || turning;
         if (cancelHeld) liftShooter.cancelShot();

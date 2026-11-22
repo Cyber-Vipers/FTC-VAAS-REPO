@@ -79,6 +79,15 @@ public class FieldConstants {
         return cell;
     }
 
+    public static double RELOCALIZE_RED_X_IN = 9, RELOCALIZE_RED_Y_IN = 135;
+    public static double RELOCALIZE_BLUE_X_IN = 9, RELOCALIZE_BLUE_Y_IN = 9;
+    public static double RELOCALIZE_HEADING_DEG = -90;
+    public static Pose2D relocalizePose(Alliance alliance) {
+        double heading = Math.toRadians(RELOCALIZE_HEADING_DEG);
+        return alliance == Alliance.RED
+                ? new Pose2D(RELOCALIZE_RED_X_IN, RELOCALIZE_RED_Y_IN, heading)
+                : new Pose2D(RELOCALIZE_BLUE_X_IN, RELOCALIZE_BLUE_Y_IN, -heading);
+    }
     public static Pose2D cellPosition(Cell cell, Alliance alliance) {
         double x = cell == Cell.SCORING ? CELL_OFFSET_IN : -CELL_OFFSET_IN;
         double y = alliance == Alliance.RED ? HIVE_SIDE_IN : -HIVE_SIDE_IN;
