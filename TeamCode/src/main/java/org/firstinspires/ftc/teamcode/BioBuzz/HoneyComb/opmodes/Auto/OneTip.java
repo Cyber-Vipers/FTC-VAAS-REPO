@@ -26,7 +26,9 @@ public class OneTip extends LinearOpMode {
     int alliance = -1; // -1 = Blue, +1 = Red—for subsystems; paths are the same for both
     int autoIndex = 0;
     String[] autoNames = {
-            "My Auto",
+            "One Tip",
+            "One and a Half Tip",
+            "Speared Sweep"
     };
 
     @Override
@@ -66,6 +68,12 @@ public class OneTip extends LinearOpMode {
             case 0:
                 OneTipandPark();
                 break;
+            case 1:
+                One_half_tip_Tip();
+                break;
+            case 2:
+                Speared_Sweep();
+                break;
         }
     }
 
@@ -80,6 +88,33 @@ public class OneTip extends LinearOpMode {
         driveToTarget();
     }
 
+    public void Speared_Sweep() {
+        localizer.setPosition(new Pose2D(61.5, 135, Math.toRadians(-90)));
+        waitMs(6000);
+        drive.goToPoint(new Pose2D(58.5, 122.5, Math.toRadians(-90)), false, 1);
+        driveToTarget();
+        shoot();
+        drive.splineToPoint(new Pose2D(13.5, 96.5, Math.toRadians(-90)), false, false, 1, 0.9);
+        driveToTarget();
+    }
+
+    public void One_half_tip_Tip() {
+        localizer.setPosition(new Pose2D(57.5, 9, Math.toRadians(90)));
+        drive.goToPoint(new Pose2D(58.5, 26.5, Math.toRadians(90)), true, 1);
+        driveToTarget();
+        shoot();
+        drive.goToPoint(new Pose2D(11, 18.5, Math.toRadians(-90)), false, 1);
+        driveToTarget();
+        for (int i = 0; i < 32; i++) {
+            intake();
+        }
+        drive.goToPoint(new Pose2D(35, 19, Math.toRadians(-90)), true, 0.4);
+        driveToTarget();
+        drive.goToPoint(new Pose2D(59, 26, Math.toRadians(90)), false, 0.4);
+        driveToTarget();
+        drive.splineToPoint(new Pose2D(15, 95, Math.toRadians(90)), false, false, 1, 1);
+        driveToTarget();
+    }
     // Blocks until the active goToPoint()/splineToPoint() move finishes. NeuronDrive
     // only moves while update() is being called, so every move needs one of these.
     private void driveToTarget() {
@@ -108,8 +143,16 @@ public class OneTip extends LinearOpMode {
     }
 
     public void shoot() {
-        waitMs(100);
+        double h = FieldConstants.headingToGoal(localizer.getPose(), robot.alliance, robot.cope);
+        Pose2D p = localizer.getPose();
+        drive.goToPoint(new Pose2D(p.x, p.y, h), false, 1);
+        // then run the same loop as driveToTarget() so it actually turns
+        driveToTarget();
         robot.shootPressed();
-        waitMs(7000);
+        waitMs(5500);
+    }
+
+    public void intake() {
+        robot.intakeHeld = true;
     }
 }

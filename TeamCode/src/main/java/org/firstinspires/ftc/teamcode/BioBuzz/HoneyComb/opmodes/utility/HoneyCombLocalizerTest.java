@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.opmodes.utility;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.LiftShooter;
 import org.firstinspires.ftc.teamcode.neuronpathing.NeuronLocalizer;
@@ -23,7 +24,7 @@ import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
  * A = zero the position. The raw pod counts and the Pinpoint's status show whether a problem is
  * the pods, the wiring or the Pinpoint itself.
  */
-@TeleOp(name = "HoneyComb Localizer Test", group = "Honeycomb Tuning")
+@Utility(name = "HoneyComb Localizer Test")
 public class HoneyCombLocalizerTest extends LinearOpMode {
     @Override
     public void runOpMode() {

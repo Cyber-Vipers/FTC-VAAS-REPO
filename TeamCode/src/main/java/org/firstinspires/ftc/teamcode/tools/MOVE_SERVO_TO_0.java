@@ -2,9 +2,10 @@ package org.firstinspires.ftc.teamcode.tools;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@Autonomous(name = "MOVE_SERVO_TO_0", group = "Testing Opmodes")
+@Utility(name = "MOVE_SERVO_TO_0")
 public class MOVE_SERVO_TO_0 extends OpMode {
 
     public String servo_name = "indexLeft";

@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants.LiftCon
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 
@@ -25,7 +26,7 @@ import java.util.Locale;
  *     positions so you can check it holds still at each one (with the flywheel running too);
  *   - copy the printed lines (also in the Driver Station log) into Constants.LiftConstants.
  */
-@TeleOp(name = "HoneyComb Lift Hold Finder", group = "Honeycomb Tuning")
+@Utility(name = "HoneyComb Lift Hold Finder")
 public class LiftHoldFinder extends LinearOpMode {
     private static final double SETTLE_S = 1.5, SETTLE_MAX_S = 4, RAMP_MAX_S = 10;
     /** The ramp never goes more than this far from the power that was holding the lift. */

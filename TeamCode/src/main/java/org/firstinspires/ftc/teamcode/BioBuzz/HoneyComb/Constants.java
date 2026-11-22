@@ -59,9 +59,9 @@ public final class Constants {
     /** subsystems/ShotTable.java: used until the Shot Tuner has saved a fit to the Control Hub. */
     @Configurable
     public static class ShotTableConstants {
-        public static double[] DISTANCES_IN  = {  0,   200};
-        public static double[] LIFT_TICKS    = {935,   935};
-        public static double[] FLYWHEEL_TPS  = {2200, 2200};
+        public static double[] DISTANCES_IN  = {38.3,40.1,50.5,52.6,64.6,41.5,46.2,51.3,53.9,58.6,200};
+        public static double[] LIFT_TICKS    = {1060,985,885,885,885,935,1010,935,960,910,935,910,935};
+        public static double[] FLYWHEEL_TPS  = {2100,2100,2250,2200,2200,1850,1850,1950,2050,2000,2100,2200};
     }
 
     // ============================================================================================

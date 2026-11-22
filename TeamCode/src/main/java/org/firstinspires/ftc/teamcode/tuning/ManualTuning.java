@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.tuning;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -26,7 +27,10 @@ import com.qualcomm.robotcore.util.Range;
  *
  * left stick button - switch between coarse and fine step sizes
  */
-@TeleOp(name = "Manual Tuning", group = "Tuning")
+
+
+
+@Utility(name = "Manual Tuning")
 public class ManualTuning extends LinearOpMode {
     // Change these to match the names in your robot configuration
     private static final String FLYWHEEL_NAME = "flywheel";

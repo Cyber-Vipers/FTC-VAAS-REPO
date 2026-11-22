@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.opmodes.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.FieldConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.GoalAim;
@@ -31,7 +32,7 @@ import java.util.Locale;
  * gamepad1: sticks drive, LB slow, RB hold = auto-aim at the current goal, A record,
  * Y delete last, B use the estimate, Back reset odometry. During Init: X = blue, B = red.
  */
-@TeleOp(name = "HoneyComb Goal Tuner", group = "Honeycomb Tuning")
+@Utility(name = "HoneyComb Goal Tuner")
 public class HoneyCombGoalTuner extends LinearOpMode {
     /** Warn when the sightings span less than this; nearly parallel lines give a poor fix. */
     public static double MIN_SPREAD_DEG = 20;

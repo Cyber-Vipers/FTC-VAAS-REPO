@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.opmodes.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -24,10 +25,11 @@ import java.util.Locale;
  *   1. Put the robot on the reset spot and press Back to set odometry there.
  *   2. Drive somewhere and hold RB to face the goal.
  *   3. Adjust the lift (dpad up/down) and flywheel (dpad right/left) and fire with A until
- *      shots go in reliably. Left stick button jumps to what the current fit predicts here.
+ *      shots go in reliably. Left stick button jumps to what the table gives here.
  *   4. Press X to record (distance, lift, speed). Do 4-6+ distances from nearest to farthest.
- *   5. Press Start to fit and save. Every OpMode loads the saved fit at Init. Then copy the
- *      printed lines into Constants.ShotTableConstants so a fresh Control Hub has them too.
+ *   5. Press Start to print the table (also shown in the log). Copy the three printed lines into
+ *      Constants.ShotTableConstants and rebuild: nothing is saved on the Control Hub. The tuner
+ *      starts from the rows already in Constants, so a session can add to them.
  *
  * gamepad1:
  *   sticks / LB      drive / slow
@@ -36,8 +38,8 @@ import java.util.Locale;
  *   dpad right/left  flywheel +/- SPEED_STEP ticks/s (hold Y for SPEED_FINE_STEP)
  *   A                fire right away, ready or not (the status shows where lift + flywheel were)
  *   X / B            record a point / delete the last one
- *   Start            fit + save
- *   left stick btn   jump to the fit's prediction for this distance
+ *   Start            print the table as Java to paste into Constants
+ *   left stick btn   jump to the table's values for this distance
  *   right stick btn  HAND MODE: lift and drivetrain go limp and the flywheel stops, so you can
  *                    push the lift to a position and the robot to a spot by hand; both keep
  *                    tracking, and X records there. Press again and the lift holds where you left
@@ -45,9 +47,9 @@ import java.util.Locale;
  *   LT (hold)        intake: flywheel spins in, transfer + intake pull in, lift stays put
  *   RT (hold)        stop the flywheel and transfer
  *   Back             reset odometry to the reset spot
- * During Init: X = blue, B = red. Saved points are loaded, so a session can add to the last one.
+ * During Init: X = blue, B = red. The rows already in Constants are loaded.
  */
-@TeleOp(name = "HoneyComb Shot Tuner", group = "Honeycomb Tuning")
+@Utility(name = "HoneyComb Shot Tuner")
 public class HoneyCombShotTuner extends LinearOpMode {
     public static int LIFT_STEP = 25, LIFT_FINE_STEP = 5, SPEED_STEP = 50, SPEED_FINE_STEP = 10;
     public static ShotTable table;
@@ -60,13 +62,13 @@ public class HoneyCombShotTuner extends LinearOpMode {
         table = robot.shotTable;
 
         // Nothing moves on its own: the lift stays where it is (down) and the flywheel off until the
-        // dpad or the left stick button (jump to the fit's prediction) says otherwise.
+        // dpad or the left stick button (jump to the table's values) says otherwise.
         double liftTicks = Range.clip(robot.lift.getPosition(), LiftConstants.LOWEST_TICKS, LiftConstants.HIGHEST_TICKS);
         double speedTps = 0;
         boolean firing = false;
         double firedMs = 0;
         ElapsedTime feedTimer = new ElapsedTime();
-        String status = table.points.size() + " saved points loaded. Left stick button = start from the fit's prediction";
+        String status = table.size() + " table rows loaded from Constants. Left stick button = start from the table's values";
 
         while (opModeInInit()) {
             if (gamepad1.xWasPressed()) robot.alliance = FieldConstants.Alliance.BLUE;
@@ -122,7 +124,7 @@ public class HoneyCombShotTuner extends LinearOpMode {
                 if (predictPressed) {
                     liftTicks = table.liftTicks(distance);
                     speedTps = table.flywheelTps(distance);
-                    status = "jumped to the fit's prediction for this distance";
+                    status = "jumped to the table's values for this distance";
                 }
                 robot.lift.setTargetPosition((int) Math.round(liftTicks));
             }
@@ -184,23 +186,18 @@ public class HoneyCombShotTuner extends LinearOpMode {
 
             // ---- data ------------------------------------------------------------------
             if (gamepad1.xWasPressed()) {
-                table.points.add(new ShotTable.DataPoint(distance, liftTicks, speedTps));
+                table.add(new ShotTable.DataPoint(distance, liftTicks, speedTps));
                 status = String.format(Locale.US, "recorded #%d: %.1f in, lift %.0f, flywheel %.0f",
-                        table.points.size(), distance, liftTicks, speedTps);
+                        table.size(), distance, liftTicks, speedTps);
             }
-            if (gamepad1.bWasPressed() && !table.points.isEmpty()) {
-                table.points.remove(table.points.size() - 1);
-                status = "removed the last point, " + table.points.size() + " left";
+            if (gamepad1.bWasPressed() && table.size() > 0) {
+                table.removeLast();
+                status = "removed the last point, " + table.size() + " left";
             }
             if (gamepad1.startWasPressed()) {
-                if (table.fit()) {
-                    table.save();
-                    status = "fit + saved to the Control Hub (" + ShotTable.FILE_NAME + ")";
-                    telemetry.log().add("Paste into Constants.ShotTableConstants:");
-                    for (String line : table.coefficientsAsJava().split("\n")) telemetry.log().add(line);
-                } else {
-                    status = "fit failed: record at least one point";
-                }
+                status = "table printed in the log: paste it into Constants.ShotTableConstants";
+                telemetry.log().add("Paste into Constants.ShotTableConstants:");
+                for (String line : table.asJava().split("\n")) telemetry.log().add(line);
             }
 
             // ---- telemetry -------------------------------------------------------------
@@ -216,17 +213,14 @@ public class HoneyCombShotTuner extends LinearOpMode {
             telemetry.addData("set", "lift %.0f, flywheel %.0f", liftTicks, speedTps);
             robot.lift.addTelemetry(telemetry);
             robot.flywheel.addTelemetry(telemetry);
-            telemetry.addData("fit predicts here", "lift %.0f, flywheel %.0f", table.liftTicks(distance), table.flywheelTps(distance));
-            telemetry.addData("points", table.points.size());
-            if (!Double.isNaN(table.liftR2)) {
-                telemetry.addData("R² lift / flywheel", "%.3f / %.3f", table.liftR2, table.flywheelR2);
-            }
-            for (int i = Math.max(0, table.points.size() - 5); i < table.points.size(); i++) {
-                ShotTable.DataPoint p = table.points.get(i);
+            telemetry.addData("table gives here", "lift %.0f, flywheel %.0f", table.liftTicks(distance), table.flywheelTps(distance));
+            telemetry.addData("rows", table.size());
+            for (int i = Math.max(0, table.size() - 5); i < table.size(); i++) {
+                ShotTable.DataPoint p = table.get(i);
                 telemetry.addLine(String.format(Locale.US, "  #%d  %.1f in  lift %.0f  flywheel %.0f",
                         i + 1, p.distance, p.liftTicks, p.flywheelTps));
             }
-            telemetry.addLine("RB aim | dpad lift/speed (Y fine) | A fire | X record | B undo | Start fit | L3 predict | R3 hand");
+            telemetry.addLine("RB aim | dpad lift/speed (Y fine) | A fire | X record | B undo | Start print | L3 table | R3 hand");
             telemetry.update();
         }
     }

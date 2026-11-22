@@ -93,7 +93,7 @@ public class LiftShooter implements Subsystem {
         lift.resetEncoder(); // assumes it's down; if not, it re-zeroes once it has come to rest at the bottom
         intakeLift = new toggledServo(hardwareMap, telemetry, IntakeConstants.INTAKE_LIFT_UP,
                 IntakeConstants.INTAKE_LIFT_DOWN, IntakeConstants.INTAKE_LIFT_NAME, true, true);
-        shotTable = ShotTable.load();
+        shotTable = ShotTable.fromConstants();
     }
 
 
@@ -117,7 +117,7 @@ public class LiftShooter implements Subsystem {
         lift.resetEncoder(); // assumes it's down; if not, it re-zeroes once it has come to rest at the bottom
         intakeLift = new toggledServo(hardwareMap, telemetry, IntakeConstants.INTAKE_LIFT_UP,
                 IntakeConstants.INTAKE_LIFT_DOWN, IntakeConstants.INTAKE_LIFT_NAME, true, true);
-        shotTable = ShotTable.load();
+        shotTable = ShotTable.fromConstants();
     }
     /** The Pinpoint localizer with the pod settings from Constants.OdometryConstants. */
     public static NeuronLocalizer createLocalizer(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -321,8 +321,8 @@ public class LiftShooter implements Subsystem {
                 FieldConstants.targetCell(pose, alliance), goal.x, goal.y);
         telemetry.addData("from center line", "%.1f in  (CELL swaps past ±%.0f)",
                 pose.x - FieldConstants.FIELD_CENTER_X_IN, FieldConstants.CELL_SWITCH_BAND_IN);
-        telemetry.addData("shot from here", "lift %.0f, flywheel %.0f  (table: %s)", liftTarget, speedTarget,
-                shotTable.loadedFromFile ? "from Control Hub" : "code defaults");
+        telemetry.addData("shot from here", "lift %.0f, flywheel %.0f  (%d table rows)", liftTarget, speedTarget,
+                shotTable.size());
         lift.addTelemetry(telemetry);
         flywheel.addTelemetry(telemetry);
     }

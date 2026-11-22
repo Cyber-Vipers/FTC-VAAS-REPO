@@ -54,7 +54,7 @@ public class Teleop extends OpMode {
         if (gamepad1.bWasPressed()) liftShooter.alliance = FieldConstants.Alliance.RED;
         telemetry.addLine("X = blue, B = red");
         telemetry.addData("alliance", liftShooter.alliance);
-        telemetry.addData("shot table", liftShooter.shotTable.loadedFromFile ? "loaded from Control Hub" : "code defaults");
+        telemetry.addData("shot table", "%d rows from Constants.ShotTableConstants", liftShooter.shotTable.size());
         telemetry.addLine("Press Back on the reset spot once the match starts if odometry isn't set yet.");
         telemetry.update();
     }
@@ -134,7 +134,7 @@ public class Teleop extends OpMode {
 
         String side = dx > band ? "SCORING side (dx > +" + band + ")"
                 : dx < -band ? "AUDIENCE side (dx < -" + band + ")"
-                : "inside ±" + band + " band: keeps last CELL";
+                  : "inside ±" + band + " band: keeps last CELL";
         telemetry.addData("CELL switch", "on X only: %s   (AUTO_CELL %s; y is ignored)",
                 side, FieldConstants.AUTO_CELL);
 
