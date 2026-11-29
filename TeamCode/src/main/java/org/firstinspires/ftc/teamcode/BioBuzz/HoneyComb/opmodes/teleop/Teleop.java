@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.MecanumDrive;
 import org.firstinspires.ftc.teamcode.neuronpathing.MathFunc;
 import org.firstinspires.ftc.teamcode.neuronpathing.NeuronLocalizer;
 import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
+import org.firstinspires.ftc.teamcode.tools.Drawing;
 
 /**
  * HoneyComb match TeleOp, all on gamepad 1:
@@ -40,6 +41,7 @@ public class Teleop extends OpMode {
     // Field debug: what the last Back press did.
     private int resetCount = 0;
     private Pose2D resetSent = null, resetReadBack = null;
+    public Drawing drawing;
     //NOTE FOR FUTURE MICAH, TRACKWIDTH IS 16.1
     @Override
     public void init() {
@@ -50,14 +52,18 @@ public class Teleop extends OpMode {
                 localizer.calibrate(false);
                 double heading = localizer.getPose().h;
             } catch (Exception e){
+                telemetry.addData("ERROR",e.toString());
                 localizer = LiftShooter.createLocalizer(hardwareMap,telemetry);
+                localizer.setPosition(new Pose2D(0,0,0));
             }
         } else {
             localizer = LiftShooter.createLocalizer(hardwareMap,telemetry);
+            localizer.setPosition(new Pose2D(0,0,0));
         }
 
         localizer.calibrate(false); // recalibrate the IMU; the pose is set with Back on the reset spot
         liftShooter = new LiftShooter(hardwareMap, telemetry, mecanumDrive, localizer);
+        drawing = new Drawing(localizer);
     }
 
     @Override
