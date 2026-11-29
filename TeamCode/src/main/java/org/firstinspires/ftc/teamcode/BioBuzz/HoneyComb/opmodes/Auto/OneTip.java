@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
 // Pathing library directly (drive/localizer); shoot/intake/gate/turret actions still
 // go through this season's Robot facade—drop the Robot/Turret/CONSTANTS imports
 // above (and the action calls below) if your OpMode doesn't need them.
-@Autonomous(name = "OneTip")
+@Autonomous(name = "Auto", preselectTeleOp = "Honeycomb Robot Teleop")
 public class OneTip extends LinearOpMode {
     LiftShooter robot;
     NeuronLocalizer localizer;

@@ -176,6 +176,7 @@ public class LiftShooter implements Subsystem {
         }
     }
 
+
     public boolean isLiningUp() {
         return state == ShotState.SPIN_UP || state == ShotState.AIM;
     }
@@ -195,6 +196,10 @@ public class LiftShooter implements Subsystem {
         pose = localizer.getPose();
     }
 
+    public void flowerReset() {
+        localizer.setPosition(FieldConstants.resetPosetoFlower(alliance));
+        pose = localizer.getPose();
+    }
     // ---- loop ----------------------------------------------------------------------------
 
     @Override

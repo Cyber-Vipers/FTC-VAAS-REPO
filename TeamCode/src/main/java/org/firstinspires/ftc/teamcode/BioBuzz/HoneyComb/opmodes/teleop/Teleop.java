@@ -93,14 +93,21 @@ public class Teleop extends OpMode {
         if (gamepad2.dpadRightWasPressed()) {
             liftShooter.cope -= 2.5;
         }
+        if (gamepad2.x) {
+            liftShooter.flowerReset();
+            resetCount++;
+            resetReadBack = liftShooter.pose;
+        }
         if (gamepad1.backWasPressed()) {
             liftShooter.resetOdometry();
             resetCount++;
             resetSent = FieldConstants.resetPose(liftShooter.alliance);
             resetReadBack = liftShooter.pose; // resetOdometry() re-reads the Pinpoint right after setting it
         }
-        if (gamepad1.leftTriggerWasPressed() && gamepad1.rightTriggerWasPressed()) {
+        if (gamepad1.leftStickButtonWasPressed() && gamepad1.rightStickButtonWasPressed()) {
             liftShooter.cornerReset();
+            resetCount ++;
+            resetReadBack = liftShooter.pose;
         }
         boolean cancelHeld = intakeHeld || outtakeHeld || turning;
         if (cancelHeld) liftShooter.cancelShot();

@@ -68,6 +68,13 @@ public class FieldConstants {
         return new Pose2D(FIELD_CENTER_X_IN, FIELD_CENTER_Y_IN, Math.toRadians(RESET_HEADING_DEG));
     }
 
+    public static Pose2D resetPosetoFlower(Alliance alliance) {
+        if (alliance == Alliance.RED) {
+            return new Pose2D(82,9,Math.toRadians(90));
+        }
+        return new Pose2D(62.5,135,Math.toRadians(-90));
+    }
+
     /** The CELL to shoot at from here (see AUTO_CELL). */
     public static Cell targetCell(Pose2D robot, Alliance alliance) {
         if (!AUTO_CELL) return alliance == Alliance.RED ? redUpCell : blueUpCell;
@@ -123,7 +130,7 @@ public class FieldConstants {
         if (targetCell(robot,alliance) == Cell.AUDIENCE) {
             cope *= -1;
         }
-        return MathFunc.angleWrap(Math.atan2(goal.y - robot.y, goal.x - robot.x) - SHOOTER_HEADING_OFFSET_RAD) + cope;
+        return MathFunc.angleWrap(Math.atan2(goal.y - robot.y, goal.x - robot.x) - SHOOTER_HEADING_OFFSET_RAD) + Math.toRadians(cope);
     }
 
     /** Straight-line distance (inches) from the robot's center to the goal. */
