@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.FieldConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.LiftShooter;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.MecanumDrive;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.ShotTable;
+import org.firstinspires.ftc.teamcode.neuronpathing.MathFunc;
 import org.firstinspires.ftc.teamcode.neuronpathing.NeuronLocalizer;
 import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
 import org.firstinspires.ftc.teamcode.tools.Drawing;
@@ -21,14 +22,15 @@ import org.firstinspires.ftc.teamcode.tools.Drawing;
 import java.util.Locale;
 
 /**
- * Builds the shot table: distance to the goal -> (lift position, flywheel speed).
+ * Builds the shot table: (position, heading, shoot angle, distance) -> (lift position, flywheel speed).
  *
  *   1. Put the robot on the reset spot and press Back to set odometry there.
  *   2. Drive somewhere and hold RB to face the goal.
  *   3. Adjust the lift (dpad up/down) and flywheel (dpad right/left) and fire with A until
  *      shots go in reliably. Left stick button jumps to what the table gives here.
- *   4. Press X to record (distance, lift, speed). Do 4-6+ distances from nearest to farthest.
- *   5. Press Start to print the table (also shown in the log). Copy the three printed lines into
+ *   4. Press X to record (x, y, heading, shoot angle, distance, lift, speed). Do 4-6+ distances
+ *      from nearest to farthest, and repeat from other sides of the goal (shoot angles).
+ *   5. Press Start to print the table (also shown in the log). Copy the seven printed lines into
  *      Constants.ShotTableConstants and rebuild: nothing is saved on the Control Hub. The tuner
  *      starts from the rows already in Constants, so a session can add to them.
  *
@@ -40,7 +42,7 @@ import java.util.Locale;
  *   A                fire right away, ready or not (the status shows where lift + flywheel were)
  *   X / B            record a point / delete the last one
  *   Start            print the table as Java to paste into Constants
- *   left stick btn   jump to the table's values for this distance
+ *   left stick btn   jump to the table's values for this spot and heading
  *   right stick btn  HAND MODE: lift and drivetrain go limp and the flywheel stops, so you can
  *                    push the lift to a position and the robot to a spot by hand; both keep
  *                    tracking, and X records there. Press again and the lift holds where you left
@@ -124,9 +126,10 @@ public class HoneyCombShotTuner extends LinearOpMode {
                 liftTicks = Range.clip(robot.lift.getPosition(), LiftConstants.LOWEST_TICKS, LiftConstants.HIGHEST_TICKS);
             } else {
                 if (predictPressed) {
-                    liftTicks = table.liftTicks(distance);
-                    speedTps = table.flywheelTps(distance);
-                    status = "jumped to the table's values for this distance";
+                    ShotTable.Shot shot = table.lookup(pose, robot.alliance);
+                    liftTicks = shot.liftTicks;
+                    speedTps = shot.flywheelTps;
+                    status = "jumped to the table's values for this spot and heading";
                 }
                 robot.lift.setTargetPosition((int) Math.round(liftTicks));
             }
@@ -188,9 +191,12 @@ public class HoneyCombShotTuner extends LinearOpMode {
 
             // ---- data ------------------------------------------------------------------
             if (gamepad1.xWasPressed()) {
-                table.add(new ShotTable.DataPoint(distance, liftTicks, speedTps));
-                status = String.format(Locale.US, "recorded #%d: %.1f in, lift %.0f, flywheel %.0f",
-                        table.size(), distance, liftTicks, speedTps);
+                ShotTable.DataPoint p = ShotTable.DataPoint.at(pose, robot.alliance, liftTicks, speedTps);
+                table.add(p);
+                status = String.format(Locale.US,
+                        "recorded #%d: (%.1f, %.1f) h %.1f° angle %.1f°, %.1f in, lift %.0f, flywheel %.0f",
+                        table.size(), p.x, p.y, Math.toDegrees(p.heading), Math.toDegrees(p.shotAngle),
+                        p.distance, liftTicks, speedTps);
             }
             if (gamepad1.bWasPressed() && table.size() > 0) {
                 table.removeLast();
@@ -215,12 +221,18 @@ public class HoneyCombShotTuner extends LinearOpMode {
             telemetry.addData("set", "lift %.0f, flywheel %.0f", liftTicks, speedTps);
             robot.lift.addTelemetry(telemetry);
             robot.flywheel.addTelemetry(telemetry);
-            telemetry.addData("table gives here", "lift %.0f, flywheel %.0f", table.liftTicks(distance), table.flywheelTps(distance));
+            ShotTable.Shot here = table.lookup(pose, robot.alliance);
+            telemetry.addData("shot angle", "%.1f°  (heading off goal line %.1f°)",
+                    Math.toDegrees(ShotTable.shotAngle(pose, robot.alliance)),
+                    Math.toDegrees(MathFunc.angleWrap(pose.h - ShotTable.shotAngle(pose, robot.alliance))));
+            telemetry.addData("table gives here", "lift %.0f, flywheel %.0f", here.liftTicks, here.flywheelTps);
             telemetry.addData("rows", table.size());
             for (int i = Math.max(0, table.size() - 5); i < table.size(); i++) {
                 ShotTable.DataPoint p = table.get(i);
-                telemetry.addLine(String.format(Locale.US, "  #%d  %.1f in  lift %.0f  flywheel %.0f",
-                        i + 1, p.distance, p.liftTicks, p.flywheelTps));
+                telemetry.addLine(String.format(Locale.US,
+                        "  #%d  (%.0f,%.0f) h %.0f° ang %.0f°  %.1f in  lift %.0f  fly %.0f",
+                        i + 1, p.x, p.y, Math.toDegrees(p.heading), Math.toDegrees(p.shotAngle),
+                        p.distance, p.liftTicks, p.flywheelTps));
             }
             telemetry.addLine("RB aim | dpad lift/speed (Y fine) | A fire | X record | B undo | Start print | L3 table | R3 hand");
             telemetry.update();

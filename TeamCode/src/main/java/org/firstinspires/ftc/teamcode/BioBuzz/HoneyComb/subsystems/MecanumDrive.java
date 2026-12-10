@@ -42,8 +42,19 @@ public class MecanumDrive implements Subsystem {
 
 
             forward = gamepad.left_stick_y;
-            strafe = -gamepad.left_stick_x * STRAFE_FACTOR;
+            strafe = -gamepad.left_stick_x;
             rotate = -gamepad.right_stick_x;
+            if (SINE_SQUARED_DRIVING) {
+                // Curve the left stick's push (not each axis), so diagonals keep their direction.
+                double mag = Math.min(Math.hypot(forward, strafe), 1);
+                if (mag > 1e-6) {
+                    double scale = sineSquared(mag) / mag;
+                    forward *= scale;
+                    strafe *= scale;
+                }
+                if (SINE_SQUARED_TURN) rotate = Math.copySign(sineSquared(Math.abs(rotate)), rotate);
+            }
+            strafe *= STRAFE_FACTOR;
         }
         if (gamepad.left_bumper) {
             forward *= SLOW_MULTIPLIER;
@@ -57,6 +68,15 @@ public class MecanumDrive implements Subsystem {
         double leftBackPower = (forward - strafe + rotate) / denominator;
         double rightBackPower = (forward + strafe - rotate) / denominator;
         setPowers(leftFrontPower, rightFrontPower, leftBackPower, rightBackPower);
+    }
+
+    /**
+     * sin²(π/2 · x) for x in 0..1: 0 -> 0, 0.5 -> 0.5, 1 -> 1, flat at both ends. Small pushes
+     * give fine control, the middle is about linear, and full stick is full power.
+     */
+    static double sineSquared(double x) {
+        double s = Math.sin(Math.PI / 2 * Math.min(Math.max(x, 0), 1));
+        return s * s;
     }
 
     private void setPowers(double fl, double fr, double bl, double br) {

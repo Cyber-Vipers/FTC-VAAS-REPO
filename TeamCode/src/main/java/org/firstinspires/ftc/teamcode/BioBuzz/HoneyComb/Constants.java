@@ -59,15 +59,35 @@ public final class Constants {
     }
 
     // ============================================================================================
-    /** subsystems/ShotTable.java: used until the Shot Tuner has saved a fit to the Control Hub. */
+    /** subsystems/ShotTable.java: the recorded shots the regression uses (paste the Shot Tuner's output here). */
     @Configurable
     public static class ShotTableConstants {
+        // ---- the rows: one per recorded shot, same order in every array (the Shot Tuner prints them) ----
+        /** Robot position when the shot was recorded (inches, field frame). */
+        public static double[] X_IN          = {};
+        public static double[] Y_IN          = {};
+        /** Robot heading when it shot (degrees, field frame). */
+        public static double[] HEADING_DEG   = {};
+        /** Field angle of the line from the robot to the goal (degrees): which side it shot from. */
+        public static double[] SHOT_ANGLE_DEG = {};
         //old 38.3,40.1,50.5,52.6,64.6,41.5,46.2,51.3,53.9,58.6,200
         public static double[] DISTANCES_IN  = {};
         //old 1060,985,885,885,885,935,1010,935,960,910,935,910,935
         public static double[] LIFT_TICKS    = {};
         //old 2100,2100,2250,2200,2200,1850,1850,1950,2050,2000,2100,2200
         public static double[] FLYWHEEL_TPS  = {};
+
+        // ---- regression: how alike two shots must be to count (bigger = rows further away count more) ----
+        /** Rows this much nearer/farther from the goal count about 60% as much. */
+        public static double DISTANCE_SCALE_IN = 12;
+        /** ...this far around the goal (different shoot angle)... */
+        public static double ANGLE_SCALE_DEG = 25;
+        /** ...this much more off the goal line (heading minus shoot angle)... */
+        public static double AIM_OFFSET_SCALE_DEG = 10;
+        /** ...this far away on the field. 0 turns a part off. */
+        public static double POSITION_SCALE_IN = 24;
+        /** Pulls the fitted slopes toward flat; bigger = closer to a plain weighted average of nearby rows. */
+        public static double RIDGE = 0.5;
     }
 
     // ============================================================================================
@@ -164,6 +184,13 @@ public final class Constants {
         public static double SLOW_MULTIPLIER = 0.5;
         /** Strafing is a bit weaker than driving forward; this evens it out. */
         public static double STRAFE_FACTOR = 1.1;
+        /**
+         * Stick -> power through sin²(π/2 · stick): gentle near the center for fine moves, full
+         * power at full stick. false = straight-line (stick = power) as before.
+         */
+        public static boolean SINE_SQUARED_DRIVING = true;
+        /** Also curve the right stick's turn (only when SINE_SQUARED_DRIVING is on). */
+        public static boolean SINE_SQUARED_TURN = true;
 
         // ---- auto-aim: turn power = AIM_KP * error(deg) - AIM_KD * turn rate(deg/s), + AIM_KS past tolerance ----
         /** Starting values: tune AIM_KP first with the others at 0, then AIM_KD to stop overshoot. */
