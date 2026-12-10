@@ -31,7 +31,7 @@ public class FieldConstants {
     public static double HALF_FIELD_IN = 70.5;
 
     /** Where the middle of the field is in odometry (Path Planner) coordinates. */
-    public static double FIELD_CENTER_X_IN = 63, FIELD_CENTER_Y_IN = 63;
+    public static double FIELD_CENTER_X_IN = 71.5, FIELD_CENTER_Y_IN = 71.5;
 
     /** Each HIVE's pivot, from the field center: red at y = +HIVE_SIDE_IN, blue at -HIVE_SIDE_IN, both on x = 0. */
     public static double HIVE_SIDE_IN = 13.5;
@@ -53,7 +53,7 @@ public class FieldConstants {
      * Reset spot (Back button): the robot's center on the middle of the field
      * (FIELD_CENTER_X_IN, FIELD_CENTER_Y_IN), facing RESET_HEADING_DEG. Same for both alliances.
      */
-    public static double RESET_HEADING_DEG = -90;
+    public static double RESET_HEADING_DEG = 90;
 
     /** Direction the shooter fires relative to the robot's front, in radians (Math.PI = out the back). */
     public static double SHOOTER_HEADING_OFFSET_RAD = 0;
@@ -64,22 +64,26 @@ public class FieldConstants {
      * x never got back below the center line, the target stayed on the SCORING CELL, and the aim
      * was wrong everywhere.) The alliance only picks the goal, not the reset spot.
      */
-    public static Pose2D resetPose(Alliance alliance) {
+    public static Pose2D cornerReset(Alliance alliance) {
         return new Pose2D(FIELD_CENTER_X_IN, FIELD_CENTER_Y_IN, Math.toRadians(RESET_HEADING_DEG));
+    }
+
+    public static Pose2D resetPose(Alliance alliance) {
+        return new Pose2D(9,9,Math.toRadians(RESET_HEADING_DEG));
     }
 
     public static Pose2D resetPosetoFlower(Alliance alliance) {
         if (alliance == Alliance.RED) {
-            return new Pose2D(82,9,Math.toRadians(90));
+            return new Pose2D(62,135,Math.toRadians(-90));
         }
-        return new Pose2D(62.5,135,Math.toRadians(-90));
+        return new Pose2D(81.5,9,Math.toRadians(90));
     }
 
     /** The CELL to shoot at from here (see AUTO_CELL). */
     public static Cell targetCell(Pose2D robot, Alliance alliance) {
         if (!AUTO_CELL) return alliance == Alliance.RED ? redUpCell : blueUpCell;
         Cell cell = alliance == Alliance.RED ? redAutoCell : blueAutoCell;
-        double xFromCenter = robot.x - FIELD_CENTER_X_IN;
+        double xFromCenter = robot.y - FIELD_CENTER_Y_IN;
         if (xFromCenter > CELL_SWITCH_BAND_IN) cell = Cell.SCORING;
         else if (xFromCenter < -CELL_SWITCH_BAND_IN) cell = Cell.AUDIENCE;
         if (alliance == Alliance.RED) redAutoCell = cell; else blueAutoCell = cell;
@@ -99,6 +103,7 @@ public class FieldConstants {
         double x = cell == Cell.SCORING ? CELL_OFFSET_IN : -CELL_OFFSET_IN;
         double y = alliance == Alliance.RED ? HIVE_SIDE_IN : -HIVE_SIDE_IN;
         return new Pose2D(FIELD_CENTER_X_IN + x, FIELD_CENTER_Y_IN + y, 0);
+//        return new Pose2D(x,y,0);
     }
 
     /** The goal to shoot at from here, field frame. */

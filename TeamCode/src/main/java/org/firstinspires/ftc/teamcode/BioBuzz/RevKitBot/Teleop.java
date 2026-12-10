@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "REV KITBOT TELEOP")
+//@TeleOp(name = "REV KITBOT TELEOP")
 public class Teleop extends LinearOpMode {
 
     private DcMotor intakeMotor;

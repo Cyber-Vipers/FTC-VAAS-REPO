@@ -84,6 +84,7 @@ public class Drawing {
                 public void onOpModePostStop(OpMode opMode) {
                     Drawing drawing = active;
                     if (drawing != null) drawing.stop();
+
                 }
             };
 
@@ -93,8 +94,8 @@ public class Drawing {
         Drawing previous = active;
         if (previous != null) previous.stop();
         active = this;
-
-        field.setOffsets(PanelsField.INSTANCE.getPresets().getDEFAULT_FTC());
+        field.setBackground(PanelsField.INSTANCE.getImages().getBIOBUZZ().getDARK());
+        field.setOffsets(PanelsField.INSTANCE.getPresets().getPEDRO_PATHING());
 
         Thread thread = new Thread(this::run, "NeuronDrawing");
         thread.setDaemon(true);
@@ -129,6 +130,7 @@ public class Drawing {
 
                 drawFrame(pose);
                 Thread.sleep(PERIOD_MS);
+
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "REV KITBOT AUTO")
+//@Autonomous(name = "REV KITBOT AUTO")
 public class Auto extends LinearOpMode {
 
     private DcMotor rightDrive;

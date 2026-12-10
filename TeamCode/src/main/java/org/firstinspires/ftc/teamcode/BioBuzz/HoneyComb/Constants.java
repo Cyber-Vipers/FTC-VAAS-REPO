@@ -62,9 +62,12 @@ public final class Constants {
     /** subsystems/ShotTable.java: used until the Shot Tuner has saved a fit to the Control Hub. */
     @Configurable
     public static class ShotTableConstants {
-        public static double[] DISTANCES_IN  = {38.3,40.1,50.5,52.6,64.6,41.5,46.2,51.3,53.9,58.6,200};
-        public static double[] LIFT_TICKS    = {1060,985,885,885,885,935,1010,935,960,910,935,910,935};
-        public static double[] FLYWHEEL_TPS  = {2100,2100,2250,2200,2200,1850,1850,1950,2050,2000,2100,2200};
+        //old 38.3,40.1,50.5,52.6,64.6,41.5,46.2,51.3,53.9,58.6,200
+        public static double[] DISTANCES_IN  = {};
+        //old 1060,985,885,885,885,935,1010,935,960,910,935,910,935
+        public static double[] LIFT_TICKS    = {};
+        //old 2100,2100,2250,2200,2200,1850,1850,1950,2050,2000,2100,2200
+        public static double[] FLYWHEEL_TPS  = {};
     }
 
     // ============================================================================================
@@ -131,7 +134,7 @@ public final class Constants {
     @Configurable
     public static class FlywheelConstants {
         /** Speed spinning backwards (pulling balls in) whenever it isn't shooting. */
-        public static int INTAKE_TPS = 1000;
+        public static int INTAKE_TPS = 1300;
         /** Within this many TPS of the target counts as "at speed". */
         public static int AT_SPEED_TOLERANCE_TPS = 130;
         /** Velocity PIDF for the hub's built-in controller, from the Flywheel PIDF Auto Tuner. */

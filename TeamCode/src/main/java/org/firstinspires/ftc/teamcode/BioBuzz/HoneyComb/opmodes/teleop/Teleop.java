@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.FieldConstants;
+import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.FlowerMech;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.LiftShooter;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.MecanumDrive;
 import org.firstinspires.ftc.teamcode.neuronpathing.MathFunc;
@@ -102,7 +103,13 @@ public class Teleop extends OpMode {
         if (gamepad2.x) {
             liftShooter.flowerReset();
             resetCount++;
+            resetReadBack = FieldConstants.resetPosetoFlower(liftShooter.alliance);
             resetReadBack = liftShooter.pose;
+        }
+        if (gamepad1.right_bumper) {
+            liftShooter.flowerMech.moveDown();
+        } else {
+            liftShooter.flowerMech.moveUp();
         }
         if (gamepad1.backWasPressed()) {
             liftShooter.resetOdometry();
@@ -112,7 +119,8 @@ public class Teleop extends OpMode {
         }
         if (gamepad1.leftStickButtonWasPressed() && gamepad1.rightStickButtonWasPressed()) {
             liftShooter.cornerReset();
-            resetCount ++;
+            resetCount++;
+            resetSent = FieldConstants.cornerReset(liftShooter.alliance);
             resetReadBack = liftShooter.pose;
         }
         boolean cancelHeld = intakeHeld || outtakeHeld || turning;

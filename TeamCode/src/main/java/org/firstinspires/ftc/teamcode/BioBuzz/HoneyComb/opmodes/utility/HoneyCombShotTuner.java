@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.MecanumDrive;
 import org.firstinspires.ftc.teamcode.BioBuzz.HoneyComb.subsystems.ShotTable;
 import org.firstinspires.ftc.teamcode.neuronpathing.NeuronLocalizer;
 import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
+import org.firstinspires.ftc.teamcode.tools.Drawing;
 
 import java.util.Locale;
 
@@ -53,6 +54,7 @@ import java.util.Locale;
 public class HoneyCombShotTuner extends LinearOpMode {
     public static int LIFT_STEP = 25, LIFT_FINE_STEP = 5, SPEED_STEP = 50, SPEED_FINE_STEP = 10;
     public static ShotTable table;
+    Drawing drawing;
     @Override
     public void runOpMode() {
         MecanumDrive drive = new MecanumDrive(hardwareMap, telemetry, gamepad1);
@@ -60,7 +62,7 @@ public class HoneyCombShotTuner extends LinearOpMode {
         localizer.calibrate(true); // odometry starts at 0,0: press Back on the reset spot
         LiftShooter robot = new LiftShooter(hardwareMap, telemetry, drive, localizer);
         table = robot.shotTable;
-
+        drawing = new Drawing(localizer);
         // Nothing moves on its own: the lift stays where it is (down) and the flywheel off until the
         // dpad or the left stick button (jump to the table's values) says otherwise.
         double liftTicks = Range.clip(robot.lift.getPosition(), LiftConstants.LOWEST_TICKS, LiftConstants.HIGHEST_TICKS);

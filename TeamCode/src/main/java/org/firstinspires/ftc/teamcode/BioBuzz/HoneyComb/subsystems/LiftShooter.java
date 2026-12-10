@@ -73,6 +73,7 @@ public class LiftShooter implements Subsystem {
     private final ElapsedTime fireTimer = new ElapsedTime();
     private double firedMs = 0;
     private boolean fireNow = false;
+    public FlowerMech flowerMech;
     private boolean skipAim = false; // set by shootNoAim(): hold the current heading, don't turn to the goal
 
     public LiftShooter(HardwareMap hardwareMap, Telemetry telemetry, MecanumDrive drive, NeuronLocalizer localizer) {
@@ -81,7 +82,7 @@ public class LiftShooter implements Subsystem {
         // bulk read whenever the same value is read twice, which happens all the time here.)
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-
+        flowerMech = new FlowerMech(hardwareMap, telemetry);
         this.drive = drive;
         this.localizer = localizer;
         aim = new GoalAim(drive, localizer);
