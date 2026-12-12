@@ -51,6 +51,8 @@ public class LiftShooter implements Subsystem {
     public final NeuronLocalizer localizer;
     public final GoalAim aim;
     public ShotTable shotTable;
+    /** Shoot on the move: the led goal, distance and aim heading, recomputed every update(). */
+    public final ShootOnMove sotm = new ShootOnMove();
     private final List<LynxModule> hubs;
     private NeuronDrive neuronDrive;
     public FieldConstants.Alliance alliance = FieldConstants.Alliance.RED;
@@ -205,13 +207,17 @@ public class LiftShooter implements Subsystem {
 
     @Override
     public void update() {
-        distanceToGoal = FieldConstants.distanceToGoal(pose, alliance);
+        // Shoot on the move: aim at the goal led by the robot's velocity (the plain goal when
+        // standing still or ShootOnMoveConstants.ENABLED is off). Velocity is from this loop's Pinpoint read.
+        sotm.update(pose, localizer.velX(), localizer.velY(), alliance, cope);
+        distanceToGoal = sotm.distance;
         // The table looks at position, shoot angle and the heading the robot will fire at: where it
-        // turns to (goal + cope), or where it already faces when it won't turn.
-        double aimHeading = FieldConstants.headingToGoal(pose, alliance, cope);
+        // turns to (led goal + cope), or where it already faces when it won't turn.
+        double aimHeading = sotm.aimHeading;
         double shotHeading = skipAim || !USE_ODOMETRY ? pose.h : aimHeading;
         if (USE_ODOMETRY) {
-            ShotTable.Shot shot = shotTable.lookup(pose, shotHeading, alliance);
+            ShotTable.Shot shot = shotTable.lookup(sotm.shootFrom.x, sotm.shootFrom.y, shotHeading,
+                    sotm.shotAngle, sotm.distance);
             liftTarget = shot.liftTicks;
             speedTarget = shot.flywheelTps;
         } else {
@@ -355,7 +361,8 @@ public class LiftShooter implements Subsystem {
                 pose.x - FieldConstants.FIELD_CENTER_X_IN, FieldConstants.CELL_SWITCH_BAND_IN);
         telemetry.addData("shot from here", "lift %.0f, flywheel %.0f  (%d table rows)", liftTarget, speedTarget,
                 shotTable.size());
-        telemetry.addData("shot angle", "%.1f°", Math.toDegrees(ShotTable.shotAngle(pose, alliance)));
+        telemetry.addData("shot angle", "%.1f°", Math.toDegrees(sotm.shotAngle));
+        sotm.addTelemetry(telemetry);
         lift.addTelemetry(telemetry);
         flywheel.addTelemetry(telemetry);
     }

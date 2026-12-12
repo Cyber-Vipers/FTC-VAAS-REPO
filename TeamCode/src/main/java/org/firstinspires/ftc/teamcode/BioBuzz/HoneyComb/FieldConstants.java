@@ -131,11 +131,18 @@ public class FieldConstants {
 
 
     public static double headingToGoal(Pose2D robot, Alliance alliance, double cope) {
-        Pose2D goal = goal(robot, alliance);
+        return headingToPoint(robot, goal(robot, alliance), alliance, cope);
+    }
+
+    /**
+     * Robot heading (radians) that points the shooter at any point (e.g. shoot-on-the-move's
+     * led goal), plus cope (degrees, flipped when shooting at the AUDIENCE cell).
+     */
+    public static double headingToPoint(Pose2D robot, Pose2D target, Alliance alliance, double cope) {
         if (targetCell(robot,alliance) == Cell.AUDIENCE) {
             cope *= -1;
         }
-        return MathFunc.angleWrap(Math.atan2(goal.y - robot.y, goal.x - robot.x) - SHOOTER_HEADING_OFFSET_RAD) + Math.toRadians(cope);
+        return MathFunc.angleWrap(Math.atan2(target.y - robot.y, target.x - robot.x) - SHOOTER_HEADING_OFFSET_RAD) + Math.toRadians(cope);
     }
 
     /** Straight-line distance (inches) from the robot's center to the goal. */

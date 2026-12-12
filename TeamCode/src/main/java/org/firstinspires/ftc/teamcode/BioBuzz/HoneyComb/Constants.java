@@ -209,6 +209,46 @@ public final class Constants {
     }
 
     // ============================================================================================
+    /**
+     * subsystems/ShootOnMove.java: aim and pick the shot while driving. The ball keeps the robot's
+     * velocity, so instead of the real goal the robot aims at a "led goal" moved back along that
+     * velocity: led goal = goal - LEAD_GAIN * velocity * flight time. Distance, aim and the shot
+     * table all use the led goal.
+     *
+     * Tuning (all live in Panels):
+     *   1. Drive slowly STRAIGHT TOWARD / AWAY from the goal and shoot. Short or long? Change
+     *      TOF_BASE_S / TOF_PER_IN_S (longer flight time = more lead).
+     *   2. Drive SIDEWAYS past the goal and shoot. Misses behind the robot's motion = raise
+     *      LEAD_GAIN; misses ahead = lower it.
+     *   3. Shots late by a consistent amount at every speed = raise LATENCY_S a bit.
+     * "SOTM" telemetry shows the speed, flight time and how far the goal was led.
+     */
+    @Configurable
+    public static class ShootOnMoveConstants {
+        /** false = always aim straight at the real goal, as before. */
+        public static boolean ENABLED = true;
+        /** Ball flight time (s) = TOF_BASE_S + TOF_PER_IN_S * distance to the led goal (in). */
+        public static double TOF_BASE_S = 0.25, TOF_PER_IN_S = 0.006;
+        /** Multiplies the lead. 1 = pure physics; tune from sideways shots. */
+        public static double LEAD_GAIN = 1.0;
+        /**
+         * Time (s) from reading odometry to the ball leaving: loop delay + feed time to the
+         * flywheel. The robot's position is predicted this far ahead before aiming.
+         */
+        public static double LATENCY_S = 0.05;
+        /** Slower than this (in/s) counts as standing still: no lead, so odometry noise doesn't wiggle aim. */
+        public static double MIN_SPEED_IN_S = 3;
+        /** Velocity smoothing, 0..1: 1 = raw each loop, smaller = smoother but slower to react. */
+        public static double VELOCITY_SMOOTHING = 0.5;
+        /** The goal is never led further than this (in), whatever the velocity reads. */
+        public static double MAX_LEAD_IN = 36;
+        /** Times to refine flight time (it depends on the led distance, which depends on it). */
+        public static int ITERATIONS = 3;
+        /** true if the Pinpoint's velX/velY come out robot-relative instead of field-relative. */
+        public static boolean VELOCITY_ROBOT_FRAME = false;
+    }
+
+    // ============================================================================================
     /** goBILDA Pinpoint (NeuronLocalizer), built by LiftShooter.createLocalizer(). */
     @Configurable
     public static class OdometryConstants {
