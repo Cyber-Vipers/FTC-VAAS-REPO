@@ -4,6 +4,9 @@ import com.bylazar.configurables.annotations.Configurable;
 
 import org.firstinspires.ftc.teamcode.neuronpathing.MathFunc;
 import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
+import org.firstinspires.ftc.teamcode.util.Rect;
+
+import java.util.Arrays;
 
 /**
  * Field positions, in the same coordinates NeuronLocalizer reports (inches, radians).
@@ -69,14 +72,22 @@ public class FieldConstants {
     }
 
     public static Pose2D resetPose(Alliance alliance) {
-        return new Pose2D(9,9,Math.toRadians(RESET_HEADING_DEG));
+        if (alliance == Alliance.RED) {
+            return new Pose2D(9,9,Math.toRadians(RESET_HEADING_DEG));
+        }
+        return new Pose2D(135,135,Math.toRadians(-RESET_HEADING_DEG));
     }
 
     public static Pose2D resetPosetoFlower(Alliance alliance) {
         if (alliance == Alliance.RED) {
-            return new Pose2D(62,135,Math.toRadians(-90));
+            return new Pose2D(62,135,Math.toRadians(-(90+ 90)));
         }
-        return new Pose2D(81.5,9,Math.toRadians(90));
+        return new Pose2D(81.5,9,Math.toRadians(90+90));
+    }
+
+
+    public static Pose2D bszReset() {
+        return new Pose2D(134.84,9.16,Math.toRadians(90));
     }
 
     /** The CELL to shoot at from here (see AUTO_CELL). */
@@ -147,6 +158,13 @@ public class FieldConstants {
 
     /** Straight-line distance (inches) from the robot's center to the goal. */
     public static double distanceToGoal(Pose2D robot, Alliance alliance) {
+
         return robot.distanceToPoint(goal(robot, alliance));
     }
+
+    public static Rect leftHiveSide = new Rect(new Pose2D(39.5,93,0),new Pose2D(55,93,0),new Pose2D(39.5,45,0),new Pose2D(55,45,0));
+    public static Rect rightHiveSide = leftHiveSide.offset(46.5,0);
+
+
+
 }

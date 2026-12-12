@@ -98,8 +98,8 @@ public class HoneyCombShotTuner extends LinearOpMode {
             speedTps = Range.clip(speedTps, 0, FlywheelConstants.MAX_TPS);
 
             if (gamepad1.backWasPressed()) {
-                robot.resetOdometry();
-                pose = FieldConstants.resetPose(robot.alliance);
+                robot.pose = FieldConstants.bszReset();
+                pose = FieldConstants.bszReset();
                 status = "odometry reset to the " + robot.alliance + " reset spot";
             }
             if (gamepad1.rightStickButtonWasPressed()) {

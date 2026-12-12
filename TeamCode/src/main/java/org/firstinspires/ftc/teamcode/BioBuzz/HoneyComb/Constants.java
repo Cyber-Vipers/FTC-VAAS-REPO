@@ -64,18 +64,18 @@ public final class Constants {
     public static class ShotTableConstants {
         // ---- the rows: one per recorded shot, same order in every array (the Shot Tuner prints them) ----
         /** Robot position when the shot was recorded (inches, field frame). */
-        public static double[] X_IN          = {};
-        public static double[] Y_IN          = {};
+        public static double[] X_IN          = {83,83,116};
+        public static double[] Y_IN          = {144,133,142};
         /** Robot heading when it shot (degrees, field frame). */
-        public static double[] HEADING_DEG   = {};
+        public static double[] HEADING_DEG   = {-91,-91,-119};
         /** Field angle of the line from the robot to the goal (degrees): which side it shot from. */
-        public static double[] SHOT_ANGLE_DEG = {};
+        public static double[] SHOT_ANGLE_DEG = {-92,-92,-112};
         //old 38.3,40.1,50.5,52.6,64.6,41.5,46.2,51.3,53.9,58.6,200
-        public static double[] DISTANCES_IN  = {};
+        public static double[] DISTANCES_IN  = {85.7,75,91.3};
         //old 1060,985,885,885,885,935,1010,935,960,910,935,910,935
-        public static double[] LIFT_TICKS    = {};
+        public static double[] LIFT_TICKS    = {835,885,835};
         //old 2100,2100,2250,2200,2200,1850,1850,1950,2050,2000,2100,2200
-        public static double[] FLYWHEEL_TPS  = {};
+        public static double[] FLYWHEEL_TPS  = {2050,1950,2050};
 
         // ---- regression: how alike two shots must be to count (bigger = rows further away count more) ----
         /** Rows this much nearer/farther from the goal count about 60% as much. */

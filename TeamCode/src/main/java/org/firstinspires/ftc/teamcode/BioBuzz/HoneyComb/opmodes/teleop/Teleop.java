@@ -86,7 +86,6 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
         liftShooter.beginLoop(); // one bulk read per hub + the one Pinpoint read, before anything else
-
         boolean rtDown = gamepad1.right_trigger >= TRIGGER_THRESHOLD;
         boolean rtPressed = rtDown && !rtWasDown;
         rtWasDown = rtDown;
@@ -112,10 +111,11 @@ public class Teleop extends OpMode {
             liftShooter.flowerMech.moveUp();
         }
         if (gamepad1.backWasPressed()) {
-            liftShooter.resetOdometry();
+            liftShooter.localizer.setPosition(FieldConstants.bszReset());
+            liftShooter.pose = FieldConstants.bszReset();
+            resetSent = FieldConstants.bszReset();
+            resetReadBack = liftShooter.pose;
             resetCount++;
-            resetSent = FieldConstants.resetPose(liftShooter.alliance);
-            resetReadBack = liftShooter.pose; // resetOdometry() re-reads the Pinpoint right after setting it
         }
         if (gamepad1.leftStickButtonWasPressed() && gamepad1.rightStickButtonWasPressed()) {
             liftShooter.cornerReset();
@@ -134,6 +134,13 @@ public class Teleop extends OpMode {
 
         liftShooter.addTelemetry(telemetry);
         if (SHOW_FIELD_DEBUG) addFieldDebug();
+        double leftRect = FieldConstants.leftHiveSide.isInRect(liftShooter.pose);
+        double rightRect = FieldConstants.rightHiveSide.isInRect(liftShooter.pose);
+        if (leftRect > 0 || rightRect > 0) {
+            gamepad1.rumble(leftRect,rightRect,50);
+        }
+        
+        
         telemetry.update();
     }
 

@@ -72,7 +72,6 @@ public class Vision implements Subsystem {
 
     @Override
     public void update() {
-
         aprilDetections = aprilTagProcessor.getDetections();
         telemetry.addData("# AprilTags Detected", aprilDetections.size());
         for (AprilTagDetection detection : aprilDetections) {
